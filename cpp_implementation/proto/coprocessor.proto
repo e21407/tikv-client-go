@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package coprocessor;
+
+import "kvrpcpb.proto";
+
+option cc_enable_arenas = true;
+
+message Request {
+    kvrpcpb.Context context = 1;
+    int64 tp = 2;
+    bytes data = 3;
+    bytes start_ts = 4;
+    repeated KeyRange ranges = 5;
+    bool is_cache_enabled = 6;
+    uint64 cache_if_match_version = 7;
+    string original_sql = 8;
+    string encoded_plan = 9;
+    uint64 schema_version = 10;
+    bool paging = 11;
+    uint64 paging_size = 12;
+}
+
+message Response {
+    bytes data = 1;
+    string region_error = 2;
+    bool locked = 3;
+    string other_error = 4;
+    repeated KeyRange ranges = 5;
+    kvrpcpb.ExecDetailsV2 exec_details_v2 = 6;
+    bool is_cache_hit = 7;
+    uint64 cache_last_version = 8;
+    bool can_be_cached = 9;
+}
+
+message BatchRequest {
+    kvrpcpb.Context context = 1;
+    int64 tp = 2;
+    bytes data = 3;
+    repeated RegionInfo regions = 4;
+    uint64 start_ts = 5;
+    uint64 schema_version = 6;
+    string original_sql = 7;
+    string encoded_plan = 8;
+}
+
+message BatchResponse {
+    bytes data = 1;
+    string other_error = 2;
+    kvrpcpb.ExecDetailsV2 exec_details_v2 = 3;
+    uint64 retry_regions = 4;
+}
+
+message RegionInfo {
+    uint64 region_id = 1;
+    kvrpcpb.Context region_context = 2;
+    repeated KeyRange ranges = 3;
+}
+
+message KeyRange {
+    bytes start = 1;
+    bytes end = 2;
+}
